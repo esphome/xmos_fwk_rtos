@@ -42,6 +42,10 @@ extern void fl_int_eraseSector(
 /* Library only supports 4096 sector size*/
 #define QSPI_ERASE_TYPE_SIZE_LOG2   12
 
+/* The W25Q32JV and the ZB25VQ32D have the quad enable bit in status register 2, bit 1 */
+#define QSPI_FLASH_READ_STATUS_REG_2            0x35
+#define QSPI_FLASH_STATUS_REG_2_QUAD_ENABLE     0x02
+
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 
 #define FLASH_OP_NONE  0
@@ -853,8 +857,17 @@ void rtos_qspi_flash_init(
     /* Driver currently only supports 4096 sector size */
     xassert(rtos_qspi_flash_sector_size_get(ctx) == (1 << QSPI_ERASE_TYPE_SIZE_LOG2));
 
-    /* Enable quad flash */
-    xassert(fl_quadEnable() == 0);
+    /*
+     * fl_quadEnable() writes the non-volatile status registers at each call,
+     * also when the quad enable bit is on. The boot ROM cannot read the flash
+     * without this bit, so write only when a read shows that the bit is off.
+     * A failed read also gives the write.
+     */
+    uint8_t status_reg_2 = 0;
+    if (fl_command(QSPI_FLASH_READ_STATUS_REG_2, NULL, 0, &status_reg_2, 1) != 0 ||
+        (status_reg_2 & QSPI_FLASH_STATUS_REG_2_QUAD_ENABLE) == 0) {
+        xassert(fl_quadEnable() == 0);
+    }
 
     ctx->calibration_valid = 0;
     ctx->last_op = FLASH_OP_NONE;
