@@ -27,6 +27,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 env:
   XCORE_BUILDER_IMAGE: 'ghcr.io/xmos/xcore_builder:latest'
 
@@ -34,6 +37,9 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     name: Change detection
+    permissions:
+      contents: read
+      pull-requests: read  # dorny/paths-filter lists the files of a pull request
     # Set job outputs to values from filter step
     outputs:
       rtos_tests: ${{ github.event.inputs.run_rtos_tests || steps.filter.outputs.rtos_tests }}
