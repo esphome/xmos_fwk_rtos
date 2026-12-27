@@ -153,7 +153,6 @@ static void i2s_master_thread(rtos_i2s_t *ctx)
 
     (void) s_chan_in_byte(ctx->c_i2s_isr.end_a);
 
-    printf(" >>>>> I2S1 on tile %d core %d\n", THIS_XCORE_TILE, rtos_core_id_get());
     // rtos_printf("I2S on tile %d core %d\n", THIS_XCORE_TILE, rtos_core_id_get());
     i2s_master(
                &i2s_cbg,
@@ -179,7 +178,6 @@ static void i2s2_master_thread(rtos_i2s_t *ctx)
 
     (void) s_chan_in_byte(ctx->c_i2s_isr.end_a);
 
-    printf(" >>>>> I2S2 on tile %d core %d\n", THIS_XCORE_TILE, rtos_core_id_get());
     // rtos_printf("I2S on tile %d core %d\n", THIS_XCORE_TILE, rtos_core_id_get());
     i2s_master(
                &i2s2_cbg,
@@ -360,8 +358,6 @@ void rtos_i2s_start(
     i2s_ctx->mode = mode;
     i2s_ctx->isr_cmd = 0;
 
-    printf(" >>>>> rtos_i2s_start on tile %d core %d\n", THIS_XCORE_TILE, rtos_core_id_get());
-
     memset(&i2s_ctx->recv_buffer, 0, sizeof(i2s_ctx->send_buffer));
     if (i2s_ctx->num_in > 0) {
         i2s_ctx->recv_buffer.buf_size = recv_buffer_size * (2 * i2s_ctx->num_in);
@@ -384,7 +380,6 @@ void rtos_i2s_start(
 
     /* Tells the task running the I2S I/O to start */
     s_chan_out_byte(i2s_ctx->c_i2s_isr.end_b, 0);
-    printf(" >>>>> rtos_i2s_start end on tile %d core %d\n", THIS_XCORE_TILE, rtos_core_id_get());
 
     /* Restore the core exclusion map for the calling thread */
     rtos_osal_thread_core_exclusion_set(NULL, core_exclude_map);
